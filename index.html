@@ -1,370 +1,207 @@
-```html
-<!DOCTYPE html>
-<html lang="en" class="light">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OS Visualizer — JNTUA R23 (23A35401T)</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Playfair Display (Serif), Inter (UI Sans), JetBrains Mono (Telemetry) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the OS — interactive operating systems course</title><style>
+:root{--bg:#f6f5ee;--card:#fbfaf5;--ink:#15302a;--mut:#5f6f68;--line:#2b3b35;--soft:#d9d8cc;--acc:#1b6b53;--btn:#cfe3b0;--peach:#f7dcbb;--mint:#d3ebd8;--lav:#e2daf3;--amber:#fff1c7;--bad:#d1453b;--dot:#b9b8aa}
+[data-theme=dark]{--bg:#12191a;--card:#192324;--ink:#e9efe8;--mut:#9fb0a8;--line:#8fb09f;--soft:#2c3a3a;--acc:#8fd3b4;--btn:#2f5b45;--peach:#4a3a25;--mint:#27463a;--lav:#3a3553;--amber:#4a4122;--bad:#ff8379;--dot:#3b4a47}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;padding-bottom:96px}
+.serif,h1,h2,h3{font-family:"Source Serif Pro",Georgia,"Times New Roman",serif}
+.hdr{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--soft);display:flex;align-items:center;gap:12px;padding:12px 16px}
+.ib{width:48px;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;box-shadow:0 2px 0 var(--line);cursor:pointer;display:grid;place-items:center}
+.brand{display:flex;align-items:center;gap:10px;font-family:Georgia,serif;font-weight:800;font-size:22px;letter-spacing:-.3px}
+.brand svg{width:44px;height:44px}
+.sp{flex:1}
+.sign{height:48px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--mint);color:var(--ink);font-size:16px;box-shadow:0 2px 0 var(--line);cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:22px 16px}
+.crumb{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:600}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.08;margin:8px 0 14px;font-weight:800;letter-spacing:-.5px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line);font-weight:600;font-size:16px}
+.peach{background:var(--peach)}.mint{background:var(--mint)}.lav{background:var(--lav)}
+.sub{font-size:19px;color:var(--mut);margin:6px 0 14px;max-width:640px}
+.ol{background:none;border:0;padding:0;color:var(--acc);font-weight:700;font-size:20px;text-decoration:underline;text-underline-offset:5px;cursor:pointer;font-family:inherit}
+.card{background:var(--card);border:1.5px dashed var(--soft);border-radius:22px;padding:14px;margin-top:22px}
+.card.solid{border-style:solid}
+.stats{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.stat{flex:0 0 auto;min-width:200px;border:1.5px solid var(--soft);border-radius:14px;padding:10px 14px;background:var(--card)}
+.stat small{display:block;letter-spacing:.06em;text-transform:uppercase;font-weight:700;font-size:13px;color:var(--ink)}
+.stat b{font-size:22px;display:block;margin-top:2px}
+.stat.warn{border-left:5px solid var(--bad)}
+.canvas{position:relative;overflow:auto;border-radius:14px;margin-top:8px}
+.canvas svg{display:block;width:100%;min-width:560px;height:auto}
+.zoomed svg{width:170%}
+.tools{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.tb{width:56px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);box-shadow:0 4px 0 var(--line);font-size:20px;color:var(--ink);cursor:pointer}
+.tb:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.lesson h2{font-family:Inter,system-ui,sans-serif;font-size:22px;letter-spacing:.01em;margin:4px 0;text-transform:uppercase;font-weight:800;display:flex;justify-content:space-between;align-items:baseline}
+.lesson h2 span{font-size:17px;color:var(--mut);text-transform:none;font-weight:600}
+.stepper{display:flex;align-items:center;overflow-x:auto;padding:10px 4px 6px}
+.stepper button{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;position:relative;margin-right:18px}
+.stepper button:not(:last-child):after{content:"";position:absolute;left:38px;top:17px;width:18px;height:2px;background:#b8ad8f}
+.stepper button.on{background:#c6e0a0;color:#15302a;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--line)}
+.stepper button.seen{background:var(--mint)}
+.cur h3{font-size:24px;margin:10px 0 2px}
+.cur p{margin:0;font-size:17px;color:var(--ink)}
+.ask{margin-top:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--amber);padding:10px 14px;box-shadow:0 3px 0 var(--line)}
+h2.sec{font-size:28px;margin:34px 0 10px}
+ul.learn{padding-left:22px;font-size:17px}
+ol.walk{list-style:none;padding:0;margin:0;counter-reset:w}
+ol.walk li{counter-increment:w;display:grid;grid-template-columns:38px 1fr;gap:10px;border:1.5px solid var(--soft);border-radius:16px;padding:12px;margin-bottom:10px;background:var(--card);cursor:pointer}
+ol.walk li:before{content:counter(w);width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700}
+ol.walk b{display:block;font-size:17px}ol.walk span{color:var(--mut)}
+.outline .chap{border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px;background:var(--card)}
+.chap h3{margin:0;font-size:22px}.chap .n{color:var(--acc);margin-right:8px}.chap p{margin:2px 0 8px;color:var(--mut)}
+.chap a{display:block;color:var(--ink);text-decoration:none;padding:5px 0;border-top:1px dashed var(--soft)}.chap a:hover{color:var(--acc)}.chap a .ok{color:var(--acc);margin-right:8px}
+.bar2{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--bg);border-top:1px solid var(--soft);padding:12px 16px}
+.bar2 div{max-width:860px;margin:auto;display:grid;grid-template-columns:1fr 2.1fr;gap:14px}
+.bb{height:58px;border-radius:14px;border:2px solid var(--line);font-size:19px;font-weight:700;cursor:pointer;color:var(--ink);font-family:inherit;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bb.back{background:var(--card);border-color:var(--soft);box-shadow:0 3px 0 var(--soft);justify-content:center;color:var(--mut)}
+.bb.next{background:var(--btn);box-shadow:0 4px 0 var(--line)}
+.bb[disabled]{opacity:.55;cursor:default}
+.drawer{position:fixed;inset:0;z-index:30;display:none}.drawer.show{display:block}
+.drawer .bg{position:absolute;inset:0;background:#0006}
+.drawer .pn{position:absolute;left:0;top:0;bottom:0;width:min(340px,88vw);background:var(--bg);border-right:1.5px solid var(--line);padding:16px;overflow:auto}
+.prog{border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line);border-radius:16px;padding:12px;margin-bottom:14px;background:var(--card)}
+.pbar{height:8px;border-radius:9px;background:var(--soft);margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc)}
+.dch{margin-bottom:6px}.dch>button{width:100%;text-align:left;background:none;border:0;color:var(--ink);font-weight:700;font-size:15px;padding:8px 4px;cursor:pointer;display:flex;gap:8px;font-family:inherit}.dch .c{margin-left:auto;color:var(--mut);font-weight:500}
+.dch ul{list-style:none;margin:0 0 6px 26px;padding:0;display:none}.dch.open ul{display:block}
+.dch li a{display:block;color:var(--mut);text-decoration:none;padding:5px 8px;border-radius:8px;font-size:14px}.dch li a.on{background:var(--mint);color:var(--ink);font-weight:600}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.frm label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px;font-weight:600}
+.frm input,.frm select,.frm textarea{width:100%;background:var(--bg);color:var(--ink);border:1.5px solid var(--soft);border-radius:10px;padding:8px;font-family:ui-monospace,monospace;font-size:14px}
+.pill{display:inline-block;margin-top:10px;background:var(--btn);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);border-radius:12px;padding:8px 18px;font-weight:700;cursor:pointer;color:var(--ink);font-family:inherit;font-size:15px}
+summary{cursor:pointer;font-weight:700;color:var(--acc);font-size:17px}.err{color:var(--bad);margin-top:6px}
+.gantt{display:flex;padding:10px 4px 26px}.seg{position:relative;height:46px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;border-right:2px solid var(--card);flex:none}
+.seg span{position:absolute;bottom:-20px;left:-5px;font-size:11px;color:var(--mut)}.seg span.e{left:auto;right:-5px}
+.frames{display:flex;gap:6px;padding:8px 2px;overflow-x:auto}.col{text-align:center;min-width:44px}
+.cell{width:42px;height:34px;border:1.5px solid var(--soft);display:flex;align-items:center;justify-content:center;margin-top:-1px;background:var(--bg)}
+.cell.new{background:#a9d8a0;color:#15302a}.cell.ev{background:#f3a8a0;color:#15302a}.hit{color:#1f8a4c;font-size:12px;font-weight:700}.miss{color:var(--bad);font-size:12px;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}td,th{border:1.5px solid var(--soft);padding:6px;text-align:center}th{color:var(--mut)}
+tr.cur td{background:var(--amber)}tr.done td{color:var(--acc)}
+.mem{display:flex;height:40px;margin:6px 0 10px;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}.mem div{display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;border-right:2px solid var(--card)}
+.mem div.f{background:var(--soft);color:var(--mut)}.mem.sel{box-shadow:0 0 0 3px #f3b03a}
+.big{font-family:ui-monospace,monospace;font-size:16px;margin:10px 0}
+.viz{overflow-x:auto;padding:6px}
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            cream: { DEFAULT: '#F4F3EE', dark: '#121412' },
-            ink: { DEFAULT: '#1A1A18', dark: '#EEF0EB' },
-            borderSoft: { DEFAULT: '#DCD9CE', dark: '#2F332E' },
-            sage: { light: '#DCE8C8', mid: '#B9D196', dark: '#2F4F2F', glow: '#6B9A4B' },
-            amberPill: { bg: '#F5E7C9', fg: '#4A3915' },
-            lavenderPill: { bg: '#E6DFF5', fg: '#352659' },
-            skyPill: { bg: '#DCEEFB', fg: '#174263' },
-          }
-        }
-      }
+.calc{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--amber);padding:10px 14px;box-shadow:0 3px 0 var(--line)}
+.calc h4{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.calc pre{margin:0;white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.65;color:var(--ink)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.term{border:1.5px solid var(--soft);border-radius:14px;padding:10px 12px;background:var(--card)}.term b{display:block;color:var(--acc)}.term span{font-size:15px;color:var(--mut)}
+.story{font-size:18px;max-width:700px}
+.tipbox{margin-top:14px;border-left:5px solid var(--acc);background:var(--mint);padding:10px 14px;border-radius:0 12px 12px 0}
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#0008;padding:16px}.modal.show{display:flex}
+.mbox{width:min(420px,100%);background:var(--bg);color:var(--ink);border:2px solid var(--line);box-shadow:0 6px 0 var(--line);border-radius:22px;padding:22px;max-height:92vh;overflow:auto}
+.mbox h2{font-family:Georgia,serif;margin:0 0 4px;font-size:28px}
+.mbox p{color:var(--mut);margin:0 0 12px}
+.tabs,.seg2{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+.tabs button,.seg2 button{background:var(--card);border:0;color:var(--ink);padding:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:15px}
+.tabs button.on,.seg2 button.on{background:var(--btn)}
+.mbox label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+.mbox input{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.mbox .big2{width:100%;margin-top:14px;height:50px;border-radius:14px;border:2px solid var(--line);background:var(--btn);box-shadow:0 4px 0 var(--line);font-weight:800;font-size:17px;cursor:pointer;color:var(--ink)}
+.mbox .ghost{width:100%;margin-top:10px;background:none;border:0;color:var(--acc);font-weight:700;cursor:pointer;font-size:15px}
+.mnote{font-size:12px;color:var(--mut);margin-top:10px}
+.avatar{width:48px;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--peach);color:var(--ink);font-weight:800;font-size:18px;box-shadow:0 2px 0 var(--line);cursor:pointer}
+
+.tb small{display:block;font-size:10px;line-height:1;margin-top:-2px;font-weight:700}
+.fsonly{display:none}
+#dg:fullscreen,#dg:-webkit-full-screen,#dg.fsmode{background:var(--bg);padding:14px;overflow:auto;border-radius:0;border:0;display:flex;flex-direction:column;gap:8px}
+#dg.fsmode{position:fixed;inset:0;z-index:60;margin:0}
+#dg:fullscreen .fsonly,#dg:-webkit-full-screen .fsonly,#dg.fsmode .fsonly{display:block}
+#dg:fullscreen .tb.fsonly,#dg:-webkit-full-screen .tb.fsonly,#dg.fsmode .tb.fsonly{display:block}
+#dg:fullscreen .canvas,#dg.fsmode .canvas{flex:1;min-height:0;display:flex;align-items:center}
+#dg:fullscreen .canvas svg,#dg.fsmode .canvas svg{max-height:60vh}
+.cap2{border-top:1.5px dashed var(--soft);padding-top:8px;max-height:30vh;overflow:auto}.cap2 h3{margin:0 0 4px;font-size:20px}.cap2 p{margin:0}
+#dg.fsmode .tools,#dg:fullscreen .tools{justify-content:center}
+.brand span{white-space:nowrap}.sign{white-space:nowrap}
+@media(max-width:480px){.brand{font-size:18px;gap:6px}.brand svg{width:34px;height:34px}.hdr{gap:8px;padding:10px}.ib,.sign,.avatar{height:44px}.ib{width:44px}.sign{padding:0 12px;font-size:15px}.tb{width:50px}}
+
+@keyframes pop{0%{opacity:0;transform:scale(.4) translateY(10px)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+svg g.pop{animation:pop .5s ease-out both;transform-box:fill-box;transform-origin:center}
+#vz{transition:opacity .16s}</style></head><body>
+<div class="hdr"><button class="ib" id="menu" aria-label="Menu">☰</button><div class="brand"><svg viewBox="0 0 48 48"><polygon points="24,6 42,16 24,26 6,16" fill="#f7dcbb" stroke="#15302a" stroke-width="2"/><polygon points="6,16 24,26 24,44 6,34" fill="#86bfa9" stroke="#15302a" stroke-width="2"/><polygon points="42,16 24,26 24,44 42,34" fill="#5e9c86" stroke="#15302a" stroke-width="2"/><circle cx="24" cy="17" r="3" fill="#15302a"/></svg><span>Inside the OS</span></div><div class="sp"></div><button class="sign" id="sign">Sign in</button><button class="ib" id="theme" aria-label="Theme">☾</button></div>
+<div class="drawer" id="drawer"><div class="bg" id="dbg"></div><div class="pn" id="dpn"></div></div>
+<div class="modal" id="modal"></div>
+<main id="main"></main><div class="bar2" id="bar"></div>
+<script>
+const $=s=>document.querySelector(s);
+const COLORS=['#5e9c86','#d98fa6','#e3b86e','#6f86c4','#ad9fdc','#a5cd80','#be6f88','#c5954a','#7ea85b'];
+const colorOf=id=>id==='Idle'?'#9aa5a0':COLORS[(parseInt(String(id).replace(/\D/g,''))||0)%COLORS.length];
+const nums=s=>s.trim().split(/[\s,]+/).filter(x=>x!=='').map(Number);
+const fmt=a=>'['+a.join(' ')+']';
+
+function cpuEngine(v){
+  const P=v.procs.trim().split('\n').map(l=>l.trim().split(/[\s,]+/)).filter(a=>a.length>=3).map((a,i)=>({id:a[0],at:+a[1],bt:+a[2],pr:+(a[3]||0),i}));
+  const algo=v.algo,q=+v.q||2,n=P.length;
+  if(!n)throw 'Enter processes as: name arrival burst [priority]';
+  const PM={},rem={},ct={};P.forEach(p=>{PM[p.id]=p;rem[p.id]=p.bt});
+  let t=0,segs=[],dn=0;
+  const idle=()=>{const nx=Math.min(...P.filter(p=>rem[p.id]>0&&p.at>t).map(p=>p.at));segs.push({id:'Idle',s:t,e:nx,ready:[],why:'Nothing has arrived yet, so the CPU idles until t='+nx+'.'});t=nx};
+  if(['FCFS','SJF','PRIORITY'].includes(algo)){
+    while(dn<n){
+      let av=P.filter(p=>p.at<=t&&rem[p.id]>0);
+      if(!av.length){idle();continue}
+      const key=algo==='FCFS'?p=>[p.at,p.i]:algo==='SJF'?p=>[p.bt,p.at]:p=>[p.pr,p.at];
+      av.sort((a,b)=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]});
+      const p=av[0],r=algo==='FCFS'?'arrived first (AT='+p.at+')':algo==='SJF'?'has the shortest burst ('+p.bt+')':'has the best priority (number '+p.pr+')';
+      segs.push({id:p.id,s:t,e:t+p.bt,ready:av.slice(1).map(a=>a.id),rb:p.bt,ra:0,why:p.id+' '+r+' among ['+av.map(a=>a.id).join(', ')+']. It is non-preemptive, so it runs to completion.'});
+      t+=p.bt;rem[p.id]=0;ct[p.id]=t;dn++;
     }
-  </script>
-
-  <style>
-    /* Tactile Editorial Card & Button Styling */
-    .ed-card {
-      border: 1.5px solid #1A1A18;
-      box-shadow: 0 2px 0 #1A1A18;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+  } else if(algo==='SRTF'){
+    while(dn<n){
+      let av=P.filter(p=>p.at<=t&&rem[p.id]>0);
+      if(!av.length){idle();continue}
+      av.sort((a,b)=>rem[a.id]-rem[b.id]||a.at-b.at);const p=av[0];
+      const last=segs[segs.length-1];
+      if(last&&last.id===p.id&&last.e===t){last.e++;last.ra=rem[p.id]-1}
+      else segs.push({id:p.id,s:t,e:t+1,ready:av.slice(1).map(a=>a.id),rb:rem[p.id],ra:rem[p.id]-1,why:p.id+' has the least remaining time ('+rem[p.id]+') among ['+av.map(a=>a.id+':'+rem[a.id]).join(', ')+'] and can preempt others.'});
+      t++;rem[p.id]--;if(!rem[p.id]){ct[p.id]=t;dn++}
     }
-    .dark .ed-card {
-      border-color: #3D423C;
-      box-shadow: 0 2px 0 #070807;
+  } else {
+    const so=[...P].sort((a,b)=>a.at-b.at||a.i-b.i);let ix=0,Q=[];
+    const adm=()=>{while(ix<n&&so[ix].at<=t)Q.push(so[ix++])};
+    while(dn<n){
+      adm();
+      if(!Q.length){const nx=so[ix].at;segs.push({id:'Idle',s:t,e:nx,ready:[],why:'Queue empty, CPU idles until t='+nx+'.'});t=nx;continue}
+      const p=Q.shift(),run=Math.min(q,rem[p.id]);
+      segs.push({id:p.id,s:t,e:t+run,ready:Q.map(x=>x.id),rb:rem[p.id],ra:rem[p.id]-run,why:p.id+' is at the front of the queue. It runs min(quantum, remaining) = min('+q+', '+rem[p.id]+') = '+run+' unit(s).'});
+      t+=run;rem[p.id]-=run;adm();
+      if(rem[p.id]>0)Q.push(p);else{ct[p.id]=t;dn++}
     }
-
-    .ed-btn {
-      border: 1.5px solid #1A1A18;
-      box-shadow: 0 2px 0 #1A1A18;
-      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+  }
+  const rows=P.map(p=>{const c=ct[p.id],tat=c-p.at;return{id:p.id,at:p.at,bt:p.bt,ct:c,tat,wt:tat-p.bt}});
+  const fin=[];
+  const steps=segs.map((g,k)=>{
+    const L=[];
+    if(g.id==='Idle')L.push(`Idle time = ${g.e} − ${g.s} = ${g.e-g.s}`);
+    else{
+      L.push(`Clock: ${g.s} + ${g.e-g.s} = ${g.e}`);
+      L.push(`Remaining(${g.id}) = ${g.rb} − ${g.e-g.s} = ${g.ra}`);
+      if(g.ra===0){const p=PM[g.id],tat=g.e-p.at,wt=tat-p.bt;fin.push(`${g.id}: WT=${wt}`);
+        L.push(`${g.id} finished → CT = ${g.e}`,`TAT = CT − AT = ${g.e} − ${p.at} = ${tat}`,`WT = TAT − BT = ${tat} − ${p.bt} = ${wt}`)}
     }
-    .dark .ed-btn {
-      border-color: #4B5149;
-      box-shadow: 0 2px 0 #070807;
-    }
-    .ed-btn:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 0 0 #1A1A18;
-    }
-    .ed-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    /* Subtle Isometric / Dot Grid Canvas */
-    .iso-grid {
-      background-color: #ECECE5;
-      background-image: radial-gradient(#C7C4B8 1.2px, transparent 1.2px);
-      background-size: 18px 18px;
-    }
-    .dark .iso-grid {
-      background-color: #181B18;
-      background-image: radial-gradient(#2F342E 1.2px, transparent 1.2px);
-      background-size: 18px 18px;
-    }
-
-    /* Active SVG animations */
-    @keyframes dashFlow {
-      to { stroke-dashoffset: -28; }
-    }
-    .svg-dash-active {
-      stroke-dasharray: 8 6;
-      animation: dashFlow 0.75s linear infinite;
-    }
-    @keyframes pulseNode {
-      0%, 100% { filter: drop-shadow(0 0 3px rgba(107, 154, 75, 0.5)); }
-      50% { filter: drop-shadow(0 0 12px rgba(107, 154, 75, 0.95)); }
-    }
-    .node-highlight {
-      animation: pulseNode 1.2s infinite ease-in-out;
-    }
-    .inspect-glow {
-      filter: drop-shadow(0 0 10px #D97706) !important;
-      stroke: #D97706 !important;
-      stroke-width: 2.8 !important;
-    }
-
-    /* Fullscreen Visualizer Expand Mode */
-    .viz-expanded {
-      position: fixed !important;
-      inset: 0 !important;
-      z-index: 60 !important;
-      border-radius: 0 !important;
-      margin: 0 !important;
-      overflow-y: auto !important;
-      background-color: #FFFFFF;
-    }
-    .dark .viz-expanded {
-      background-color: #1B1E1B;
-    }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
-</head>
-<body class="bg-cream dark:bg-cream-dark text-ink dark:text-ink-dark font-sans antialiased min-h-screen pb-28 transition-colors duration-200">
-
-  <!-- ==================== STICKY TOP HEADER ==================== -->
-  <header class="sticky top-0 z-40 bg-cream/95 dark:bg-cream-dark/95 backdrop-blur-sm border-b border-borderSoft dark:border-borderSoft-dark">
-    <div class="max-w-4xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <!-- Hamburger Drawer Toggle -->
-        <button id="openDrawerBtn" aria-label="Open Course Outline" class="ed-btn bg-white dark:bg-[#1F231F] w-10 h-10 rounded-xl flex items-center justify-center shrink-0 hover:bg-sage-light/40">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
-          </svg>
-        </button>
-
-        <!-- Brand Logo -->
-        <div class="w-9 h-9 rounded-xl bg-sage-light dark:bg-sage-dark border-[1.5px] border-ink dark:border-sage-light/50 flex items-center justify-center shrink-0 shadow-[0_1.5px_0_#1A1A18]">
-          <svg class="w-5 h-5 text-sage-dark dark:text-sage-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" fill="#DCE8C8" fill-opacity="0.5"/>
-            <path d="M3 7l9 5 9-5M12 12v10" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-
-        <div class="min-w-0">
-          <div class="font-bold text-sm sm:text-base tracking-tight leading-none truncate">OS Visualizer • JNTUA R23</div>
-          <div class="text-[10px] font-mono text-neutral-600 dark:text-neutral-400 mt-0.5 truncate">23A35401T • Operating Systems</div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Active Unit Badge -->
-        <span id="headerUnitBadge" class="hidden sm:inline-flex px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-sage-light dark:bg-sage-dark text-sage-dark dark:text-sage-light border border-ink dark:border-sage-light/40">
-          UNIT I
-        </span>
-
-        <!-- Dark Mode Toggle -->
-        <button id="themeToggleBtn" aria-label="Toggle Dark Mode" class="ed-btn bg-white dark:bg-[#1F231F] w-10 h-10 rounded-xl flex items-center justify-center hover:bg-sage-light/40">
-          <svg id="sunIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="4"/>
-            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
-          </svg>
-          <svg id="moonIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- ==================== SLIDE-OUT COURSE OUTLINE DRAWER ==================== -->
-  <div id="drawerBackdrop" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] z-50 hidden opacity-0 transition-opacity duration-200"></div>
-  <aside id="courseDrawer" class="fixed top-0 left-0 h-full w-[88%] max-w-sm bg-cream dark:bg-cream-dark z-50 border-r-[1.5px] border-ink dark:border-borderSoft-dark -translate-x-full transition-transform duration-200 flex flex-col">
-    <div class="p-4 border-b border-borderSoft dark:border-borderSoft-dark flex items-center justify-between">
-      <div>
-        <h2 class="font-serif font-bold text-xl">Course Outline</h2>
-        <p class="text-[11px] font-mono text-neutral-600 dark:text-neutral-400">JNTUA R23 • 23A35401T (5 Units)</p>
-      </div>
-      <button id="closeDrawerBtn" class="ed-btn bg-white dark:bg-[#1F231F] w-9 h-9 rounded-xl flex items-center justify-center">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-      </button>
-    </div>
-    <div id="drawerUnitList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-  </aside>
-
-  <!-- ==================== MAIN CONTENT AREA ==================== -->
-  <main class="max-w-4xl mx-auto px-3 sm:px-4 pt-5 space-y-5">
-
-    <!-- Quick Unit Tabs (horizontal scroll on mobile) -->
-    <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="quickUnitTabs" aria-label="Units"></nav>
-
-    <!-- Editorial Lesson Header -->
-    <section class="space-y-2.5">
-      <h1 id="lessonTitle" class="font-serif text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
-        System Calls &amp; Dual-Mode
-      </h1>
-
-      <!-- Metadata Pills -->
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="metaTime" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amberPill-bg text-amberPill-fg border-[1.5px] border-ink">
-          ⏱ 8 min
-        </span>
-        <span id="metaDifficulty" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sage-light text-sage-dark border-[1.5px] border-ink">
-          Beginner
-        </span>
-        <span id="metaSteps" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-lavenderPill-bg text-lavenderPill-fg border-[1.5px] border-ink">
-          6 steps
-        </span>
-      </div>
-
-      <p id="lessonSubtitle" class="text-sm sm:text-base text-neutral-700 dark:text-neutral-300 leading-relaxed max-w-2xl">
-        Trace how a user application safely requests hardware access by switching the CPU from User Mode (1) to Kernel Mode (0).
-      </p>
-
-      <button id="outlineInlineBtn" class="inline-flex items-center gap-1 text-sm font-semibold text-sage-dark dark:text-sage-light hover:underline underline-offset-4">
-        Course outline ↓
-      </button>
-    </section>
-
-    <!-- ==================== INTERACTIVE VISUALIZER CARD ==================== -->
-    <section id="visualizerCard" class="ed-card bg-white dark:bg-[#1C1F1C] rounded-3xl overflow-hidden">
-
-      <!-- Telemetry Stat Cards Strip -->
-      <div id="telemetryStrip" class="p-3 sm:p-4 border-b border-borderSoft dark:border-borderSoft-dark flex gap-2.5 overflow-x-auto no-scrollbar"></div>
-
-      <!-- Optional Sub-Controls (Algorithm switcher / Sandbox inputs) -->
-      <div id="unitControls" class="hidden px-3 sm:px-4 py-2.5 bg-cream/70 dark:bg-[#161916] border-b border-borderSoft dark:border-borderSoft-dark"></div>
-
-      <!-- Interactive Canvas Area -->
-      <div id="canvasContainer" class="iso-grid relative w-full p-3 sm:p-5 overflow-x-auto">
-        <!-- Rendered dynamically by the active Unit controller -->
-      </div>
-
-      <!-- Inspect Keyword Pills Row -->
-      <div id="inspectRow" class="px-3 sm:px-4 py-2.5 border-t border-borderSoft dark:border-borderSoft-dark bg-white dark:bg-[#1C1F1C] flex flex-wrap items-center gap-2">
-        <span class="text-[11px] font-mono uppercase tracking-wider font-bold text-neutral-500 dark:text-neutral-400">Inspect:</span>
-        <div id="inspectPills" class="flex flex-wrap gap-1.5"></div>
-      </div>
-
-      <!-- Playback Controls Strip -->
-      <div class="px-3 sm:px-4 py-3 border-t border-borderSoft dark:border-borderSoft-dark bg-cream/70 dark:bg-[#161916] flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2 text-xs sm:text-sm min-w-0">
-          <span class="w-2.5 h-2.5 rounded-full bg-sage-glow shrink-0"></span>
-          <span id="liveStatusText" class="font-mono font-medium truncate">Ready to trace</span>
-        </div>
-
-        <div class="flex items-center gap-1.5">
-          <button id="ctrlPrev" title="Previous Step (←)" class="ed-btn bg-white dark:bg-[#232723] w-9 h-9 rounded-xl flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <button id="ctrlPlay" title="Play / Pause (Space)" class="ed-btn bg-sage-light dark:bg-sage-dark text-sage-dark dark:text-sage-light h-9 px-3 rounded-xl flex items-center gap-1.5 text-xs font-bold">
-            <svg id="playSvg" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            <svg id="pauseSvg" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-            <span id="playLabel">Play</span>
-          </button>
-          <button id="ctrlNext" title="Next Step (→)" class="ed-btn bg-white dark:bg-[#232723] w-9 h-9 rounded-xl flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-          <button id="ctrlReset" title="Reset Trace" class="ed-btn bg-white dark:bg-[#232723] w-9 h-9 rounded-xl flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 18.4A9 9 0 0018.4 5.6"/></svg>
-          </button>
-          <button id="ctrlExpand" title="Expand / Fullscreen" class="ed-btn bg-white dark:bg-[#232723] w-9 h-9 rounded-xl flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Extra Unit Panel (e.g. CPU Scheduling Gantt Chart + Calculation Table + Sandbox) -->
-    <section id="extraPanel" class="hidden space-y-4"></section>
-
-    <!-- ==================== STEP EXPLANATION & TIMELINE CARD ==================== -->
-    <section class="ed-card bg-white dark:bg-[#1C1F1C] rounded-3xl p-4 sm:p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-mono font-bold uppercase tracking-wider">IN THIS LESSON</span>
-        <span id="stepCounter" class="text-xs font-mono font-semibold text-neutral-600 dark:text-neutral-400">Step 1 of 6</span>
-      </div>
-
-      <!-- Numbered Circle Timeline -->
-      <div class="relative flex items-center justify-between overflow-x-auto no-scrollbar py-1">
-        <div class="absolute left-3 right-3 top-1/2 -translate-y-1/2 h-[2px] bg-borderSoft dark:bg-borderSoft-dark"></div>
-        <div id="timelineProgress" class="absolute left-3 top-1/2 -translate-y-1/2 h-[2.5px] bg-sage-dark dark:bg-sage-light transition-all duration-300" style="width: 0%;"></div>
-        <div id="timelineCircles" class="relative z-10 w-full flex items-center justify-between gap-2 min-w-max"></div>
-      </div>
-
-      <!-- Current Step Narrative -->
-      <div class="pt-3 border-t border-borderSoft dark:border-borderSoft-dark space-y-2">
-        <h2 id="stepHeading" class="font-serif text-xl sm:text-2xl font-bold">1. User Application Requests I/O</h2>
-        <p id="stepBody" class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed"></p>
-        <div class="rounded-xl bg-sage-light/45 dark:bg-sage-dark/30 border border-sage-dark/25 p-3 text-xs leading-relaxed">
-          <span class="font-mono font-bold uppercase text-sage-dark dark:text-sage-light">Exam Tip (R23): </span>
-          <span id="stepTip"></span>
-        </div>
-      </div>
-    </section>
-
-    <footer class="text-center text-[11px] font-mono text-neutral-500 dark:text-neutral-400 pt-2">
-      Keyboard shortcuts: <kbd class="px-1.5 py-0.5 rounded border border-borderSoft dark:border-borderSoft-dark">←</kbd> prev · <kbd class="px-1.5 py-0.5 rounded border border-borderSoft dark:border-borderSoft-dark">→</kbd> next · <kbd class="px-1.5 py-0.5 rounded border border-borderSoft dark:border-borderSoft-dark">Space</kbd> play/pause
-    </footer>
-  </main>
-
-  <!-- ==================== STICKY BOTTOM NAVIGATION ==================== -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-cream/95 dark:bg-cream-dark/95 backdrop-blur-sm border-t border-borderSoft dark:border-borderSoft-dark">
-    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-3 flex items-center gap-3">
-      <button id="bottomBackBtn" class="ed-btn bg-white dark:bg-[#1F231F] px-4 py-3 rounded-xl text-sm font-semibold shrink-0">
-        ← Back
-      </button>
-      <button id="bottomNextBtn" class="ed-btn bg-sage-light dark:bg-sage-dark text-ink dark:text-white flex-1 px-4 py-3 rounded-xl text-sm font-bold flex items-center justify-between gap-2 truncate">
-        <span id="bottomNextLabel" class="truncate">Next Step</span>
-        <span class="shrink-0">→</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ==================== APPLICATION SCRIPT ==================== -->
-  <script>
-    /* ================================================================
-       GLOBAL APP STATE & UNIT METADATA
-    ================================================================ */
-    const UNIT_META = [
-      { id: 'u1', code: 'UNIT I', title: 'System Calls & Dual-Mode', time: '8 min', diff: 'Beginner', subtitle: 'Trace how a user application safely requests hardware access by switching the CPU from User Mode (1) to Kernel Mode (0).' },
-      { id: 'u2', code: 'UNIT II', title: 'CPU Scheduling', time: '14 min', diff: 'Intermediate', subtitle: 'Solve FCFS, SJF, and Round Robin problems with live Gantt charts, ready queue flow, and full CT/TAT/WT tables.' },
-      { id: 'u3', code: 'UNIT III', title: "Banker's Algorithm", time: '12 min', diff: 'Intermediate', subtitle: 'Verify deadlock safety step-by-step across Allocation, Max, Need, and Work matrices to build the Safe Sequence.' },
-      { id: 'u4', code: 'UNIT IV', title: 'Page Replacement', time: '10 min', diff: 'Intermediate', subtitle: 'Compare FIFO, LRU, and Optimal replacement across frames with live HIT / FAULT badges and Hit Ratio.' },
-      { id: 'u5', code: 'UNIT V', title: 'Disk Scheduling', time: '10 min', diff: 'Intermediate', subtitle: 'Plot cylinder seek paths (0–199) for FCFS, SSTF, and SCAN and inspect exact head movement step-by-step.' }
-    ];
-
-    let state = {
-      activeUnit: 'u1',
-      stepIdx: 0,
-      playing: false,
-      playTimer: null,
-      totalSteps: 6,
-      inspectTarget: null,
-
-      // Unit II: CPU Scheduling
-      cpuAlgo: 'RR', // 'FCFS' | 'SJF' | 'RR'
-      quantum: 4,
-      processes: [
-        { id: 'P1', at: 0, bt: 6, color: '#38bdf8' },
-        { id: 'P2', at: 1, bt: 5, color: '#facc15' },
-        { id: 'P3', at: 2, bt: 3, color: '#c084fc' },
-        { id: 'P4', at: 3, bt: 4, color: '#4ade80' }
-      ],
-      cpuSim: null,
-
-      // Unit III: Banker's Algorithm
-      bankerAvailable: [3, 3, 2],
-      bankerSim: null,
-
-      // Unit IV: Page Replacement
-      pageAlgo: 'LRU', // 'FIFO' | 'LRU' | 'OPT'
-      pageFrames: 3,
-      pageRefStr: '7 0 1 2 0 3 0 4 2 3 0 3 2',
-      pageSim: null,
-
-      // Unit V: Disk Scheduling
-      diskAlgo: 'SSTF', // 'FCFS' | 'SSTF' | 'SCAN'
-      diskHead: 53,
-      diskQueueStr: '98, 183, 37, 122, 14, 124, 65, 67',
-      diskSim: null
-    };
-
-    /* ================================================================
-       UNIT I DATA: SYSTEM CALLS & DUAL-MODE OPERATION
-    ================================================================ */
-    const U1_STEPS = [
-      {
-        label: 'User Mode',
-        title: '1. User Application Executes (Mode Bit = 1)',
-        body: 'The application runs in unprivileged User Mode (Ring 3). It cannot directly access disk controllers or memory-mapped I/O. Now it calls read(fd, buf, 64) to request file data.',
-        tip: 'Mode bit = 1 protects the OS from crashing or being corrupted by faulty user programs.',
-        modeBit: '1', ring: 'User (Ring 3)',
+    if(fin.length)L.push('Finished so far: '+fin.join(', '));
+    return {kind:'cpu',title:g.id==='Idle'?'Idle':'Run '+g.id,segs:segs.slice(0,k+1),note:`t=${g.s} → ${g.e}: ${g.why}`+(g.ready.length?` Waiting: [${g.ready.join(', ')}].`:''),calc:L};
+  });
+  const sum=f=>rows.map(r=>r[f]).join(' + ');
+  const tot=f=>rows.reduce((a,r)=>a+r[f],0);
+  const L=rows.map(r=>`${r.id}: TAT = ${r.ct} − ${r.at} = ${r.tat}, WT = ${r.tat} − ${r.bt} = ${r.wt}`);
+  L.push(`Average TAT = (${sum('tat')}) ÷ ${n} = ${tot('tat')} ÷ ${n} = ${(tot('tat')/n).toFixed(2)}`,`Average WT = (${sum('wt')}) ÷ ${n} = ${tot('wt')} ÷ ${n} = ${(tot('wt')/n).toFixed(2)}`,`Total time = ${t}; CPU utilization = ${P.reduce((a,p)=>a+p.bt,0)} ÷ ${t} = ${(P.reduce((a,p)=>a+p.bt,0)/t*100).toFixed(1)}%`);
+  steps.push({kind:'cpu',title:'Result',segs,rows,note:'All processes are done. Every figure comes from CT (completion), AT (arrival) and BT (burst).',calc:L});
+  return steps;
+}
+function pageEngine(v){
+  const ref=nums(v.ref),k=+v.k,algo=v.algo;
+  if(!ref.length||!k)throw 'Enter a reference string and frame count';
+  let fr=[],last={},ins={},hits=0,steps=[],cols=[];
+  ref.forEach((pg,i)=>{
+    let hit=fr.includes(pg),note,L=[];
+    if(hit){hits++;last[pg]=i;note=`Page ${pg} is already in a frame → HIT.`;L.push(`Frames ${fmt(fr)} contain ${pg} → no I/O needed`)}
+    else{
+      if(fr.length<k){fr.push(pg);note=`Page ${pg} is not in memory → MISS. A free frame is available.`;L.push(`Frames used before = ${fr.length-1} < ${k} → use a free frame`)}
+      else{
+        let vi,why;
+        if(algo==='FIFO'){L.push('Load times: '+fr.map(f=>`${f}@${ins[f]}`).join(', '));vi=fr.indexOf(fr.reduce((a,b)=>ins[a]<ins[b]?a:b));why='loaded earliest'}
+        else if(algo==='LRU'){L.push('Last used: '+fr.map(f=>`${f}@${last[f]}`).join(', '));vi=fr.indexOf(fr.reduce((a,b)=>last[a]<last[b]?a:b));why='least recently used'}
+        else{let far=-1;const nx=[];fr.forEach((f,j)=>{let x=ref.indexOf(f,i+1);nx.push(`${f}→${x<0?'never':'#'+(x+1)}`);if(x<0)x=1e9;if(x>far){far=x;vi=j}});L.push('Next use: '+nx.join(', '));why='used farthest in the future, or never'}
+        const ev=fr[vi];L.push(`Victim = ${
