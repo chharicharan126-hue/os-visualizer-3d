@@ -103,6 +103,8 @@ tr.cur td{background:var(--amber)}tr.done td{color:var(--acc)}
 .mnote{font-size:12px;color:var(--mut);margin-top:10px}
 .avatar{width:48px;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--peach);color:var(--ink);font-weight:800;font-size:18px;box-shadow:0 2px 0 var(--line);cursor:pointer}
 
+.tb#fb,.tb#fn{font-size:30px;line-height:1;font-weight:700;padding-bottom:4px}
+.tools{flex-wrap:wrap}
 .tb small{display:block;font-size:10px;line-height:1;margin-top:-2px;font-weight:700}
 .fsonly{display:none}
 #dg:fullscreen,#dg:-webkit-full-screen,#dg.fsmode{background:var(--bg);padding:14px;overflow:auto;border-radius:0;border:0;display:flex;flex-direction:column;gap:8px}
@@ -114,7 +116,7 @@ tr.cur td{background:var(--amber)}tr.done td{color:var(--acc)}
 .cap2{border-top:1.5px dashed var(--soft);padding-top:8px;max-height:30vh;overflow:auto}.cap2 h3{margin:0 0 4px;font-size:20px}.cap2 p{margin:0}
 #dg.fsmode .tools,#dg:fullscreen .tools{justify-content:center}
 .brand span{white-space:nowrap}.sign{white-space:nowrap}
-@media(max-width:480px){.brand{font-size:18px;gap:6px}.brand svg{width:34px;height:34px}.hdr{gap:8px;padding:10px}.ib,.sign,.avatar{height:44px}.ib{width:44px}.sign{padding:0 12px;font-size:15px}.tb{width:50px}}
+@media(max-width:480px){.tools{gap:6px}.tb{width:44px!important}.brand{font-size:18px;gap:6px}.brand svg{width:34px;height:34px}.hdr{gap:8px;padding:10px}.ib,.sign,.avatar{height:44px}.ib{width:44px}.sign{padding:0 12px;font-size:15px}.tb{width:50px}}
 
 @keyframes pop{0%{opacity:0;transform:scale(.4) translateY(10px)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
 svg g.pop{animation:pop .5s ease-out both;transform-box:fill-box;transform-origin:center}
@@ -203,5 +205,4 @@ function pageEngine(v){
         let vi,why;
         if(algo==='FIFO'){L.push('Load times: '+fr.map(f=>`${f}@${ins[f]}`).join(', '));vi=fr.indexOf(fr.reduce((a,b)=>ins[a]<ins[b]?a:b));why='loaded earliest'}
         else if(algo==='LRU'){L.push('Last used: '+fr.map(f=>`${f}@${last[f]}`).join(', '));vi=fr.indexOf(fr.reduce((a,b)=>last[a]<last[b]?a:b));why='least recently used'}
-        else{let far=-1;const nx=[];fr.forEach((f,j)=>{let x=ref.indexOf(f,i+1);nx.push(`${f}→${x<0?'never':'#'+(x+1)}`);if(x<0)x=1e9;if(x>far){far=x;vi=j}});L.push('Next use: '+nx.join(', '));why='used farthest in the future, or never'}
-        const ev=fr[vi];L.push(`Victim = ${
+        else{let far=-1;const nx=[];fr.forEach((f,j)=>{let x=ref.indexOf(f,i+1);nx.push(`${f}→${x<0?'never':'#'+(x+1)}`);if(x<0)x=1e9;if(x>
