@@ -134,11 +134,29 @@ svg g.pop{animation:pop .5s ease-out both;transform-box:fill-box;transform-origi
 .pill.alt{background:var(--amber);margin-left:8px}.ctl2{margin-top:14px}
 a.pill{text-decoration:none;display:inline-block}
 .examlink{display:block;margin-top:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--btn);color:var(--ink);text-decoration:none;font-weight:800;text-align:center}
-</style></head><body>
+
+.quality-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.quality-controls .pill{font-size:13px;margin:0;padding:7px 10px}.quality-controls label{font-size:13px}.quality-controls select{border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--card);color:var(--ink)}
+.quality-details{margin-top:14px;padding:12px;border:1px solid var(--soft);border-radius:12px;background:var(--card)}.quality-details h4{margin:12px 0 3px}.quality-details p{margin:6px 0;font-size:15px;max-width:65ch}
+.current-action{display:grid;gap:4px;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--mint)}.current-action span{font-size:13px}.current-action strong{font-size:20px}
+.cpu-tiles{margin:12px 0;gap:5px}.cpu-tiles.compact{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}.cpu-tiles.scaled{display:flex;overflow-x:auto;padding-bottom:8px}.cpu-tile{color:#10251c;border:1.5px solid var(--line);border-radius:9px;min-height:74px;padding:7px 3px;display:grid;text-align:center;align-content:center;flex-shrink:0}.cpu-tile b{font-size:13px;overflow-wrap:anywhere}.cpu-tile span{font-size:11px}.cpu-tile small{font-size:10px}.cpu-tile.active{outline:2px solid var(--ink);outline-offset:1px}.timeline-switch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.timeline-switch small{color:var(--mut);max-width:55ch}
+.motion-off svg *{animation:none!important}.motion-off svg animateMotion{display:none}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b87313;outline-offset:3px}.tb:disabled{opacity:.4;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){svg *{animation:none!important}html{scroll-behavior:auto}}
+
+:root{--flow-ink:#174b3a;--flow-blocked:#c6352b;--flow-packet:#e8f3d2}
+[data-theme=dark]{--flow-ink:#b8f5d6;--flow-blocked:#ff9b90;--flow-packet:#294f42}
+
+.skip-link{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--card);padding:10px 14px;border-radius:8px;z-index:9999}.skip-link:focus{top:12px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.table-scroll{overflow-x:auto;margin:10px 0}.compare-box table{width:100%;border-collapse:collapse;font-size:14px}.compare-box th,.compare-box td{padding:8px;border-bottom:1px solid var(--soft);text-align:left}.compare-box th{font-size:12px;text-transform:uppercase;letter-spacing:.04em}.compare-box td.best{background:var(--mint);font-weight:700}.fine{font-size:12px!important;color:var(--mut)}
+.qfb{border-left:4px solid var(--line);padding:10px 12px;margin-top:8px;border-radius:0 8px 8px 0}.qfb.good{border-color:#3b7a57;background:var(--mint)}.qfb.bad{border-color:#c6352b;background:#fff0ee}.qfb p{margin:5px 0;font-size:14px}.qfb a{font-size:13px}
+[data-theme=dark] .qfb.bad{background:#402522}
+.setup-list{padding-left:20px;font-size:14px;line-height:1.7}.setup-list code{background:var(--mint);padding:2px 5px;border-radius:4px}</style></head><body>
 <div class="hdr"><button class="ib" id="menu" aria-label="Menu">☰</button><div class="brand"><svg viewBox="0 0 48 48"><polygon points="24,6 42,16 24,26 6,16" fill="#f7dcbb" stroke="#15302a" stroke-width="2"/><polygon points="6,16 24,26 24,44 6,34" fill="#86bfa9" stroke="#15302a" stroke-width="2"/><polygon points="42,16 24,26 24,44 42,34" fill="#5e9c86" stroke="#15302a" stroke-width="2"/><circle cx="24" cy="17" r="3" fill="#15302a"/></svg><span>Inside the OS</span></div><div class="sp"></div><button class="sign" id="sign">Sign in</button><button class="ib" id="theme" aria-label="Theme">☾</button></div>
 <div class="drawer" id="drawer"><div class="bg" id="dbg"></div><div class="pn" id="dpn"></div></div>
 <div class="modal" id="modal"></div>
 <main id="main"></main><div class="bar2" id="bar"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const COLORS=['#5e9c86','#d98fa6','#e3b86e','#6f86c4','#ad9fdc','#a5cd80','#be6f88','#c5954a','#7ea85b'];
@@ -398,14 +416,14 @@ function sceneSVG(L,i){
 }
 const R={
 scene:(L,i)=>sceneSVG(L,i),
-cpu(s){let h='<div class="gantt">';s.segs.forEach((g,i)=>{const w=Math.max(22,(g.e-g.s)*16);h+=`<div class="seg" style="flex:${g.e-g.s} 1 0;min-width:0;overflow:visible;background:${colorOf(g.id)}">${g.id}<span>${g.s}</span>${i==s.segs.length-1?`<span class="e">${g.e}</span>`:''}</div>`});h+='</div>';
-  if(s.rows)h+='<table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr>'+s.rows.map(r=>`<tr><td>${r.id}</td><td>${r.at}</td><td>${r.bt}</td><td>${r.ct}</td><td>${r.tat}</td><td>${r.wt}</td></tr>`).join('')+'</table>';return h},
+cpu(s){let h='<div class="gantt">';s.segs.forEach((g,i)=>{const w=Math.max(22,(g.e-g.s)*16);h+=`<div class="seg" style="flex:${g.e-g.s} 1 0;min-width:0;overflow:visible;background:${colorOf(g.id)}">${esc(g.id)}<span>${g.s}</span>${i==s.segs.length-1?`<span class="e">${g.e}</span>`:''}</div>`});h+='</div>';
+  if(s.rows)h+='<table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr>'+s.rows.map(r=>`<tr><td>${esc(r.id)}</td><td>${r.at}</td><td>${r.bt}</td><td>${r.ct}</td><td>${r.tat}</td><td>${r.wt}</td></tr>`).join('')+'</table>';return h},
 page(s){let h='<div class="frames">';s.cols.forEach(c=>{h+=`<div class="col"><b>${c.pg}</b>`;for(let j=0;j<s.k;j++){const v=c.fr[j];h+=`<div class="cell ${j===c.changed?(c.ev!=null?'ev':'new'):''}">${v===undefined?'':v}</div>`}h+=`<div class="${c.hit?'hit':'miss'}">${c.hit?'HIT':'MISS'}</div></div>`});return h+'</div><div style="color:var(--mut);font-size:12px">Green: page loaded. Red: page loaded in place of an evicted one.</div>'},
 disk(s){const W=800,H=Math.max(200,50+s.path.length*26),x=t=>30+t/s.max*(W-60);
   let g=`<svg viewBox="0 0 ${W} ${H}" style="height:auto"><line x1="30" x2="${W-30}" y1="20" y2="20" stroke="#64748b"/>`;
   [0,s.max].forEach(t=>g+=`<text x="${x(t)}" y="12" fill="#8f9bbd" font-size="11" text-anchor="middle">${t}</text>`);
   s.path.forEach((t,i)=>{const y=34+i*26;if(i>0)g+=`<line x1="${x(s.path[i-1])}" y1="${y-26}" x2="${x(t)}" y2="${y}" stroke="#7c8cff" stroke-width="2"/>`;g+=`<circle cx="${x(t)}" cy="${y}" r="5" fill="${i?'#7c8cff':'#fbbf24'}"/><text x="${x(t)+8}" y="${y+4}" fill="#e6eaf5" font-size="11">${t}</text>`});return g+'</svg>'},
-banker(s){return `<table><tr><th>Proc</th><th>Allocation</th><th>Max</th><th>Need</th><th>Done</th></tr>`+s.rows.map(r=>`<tr class="${r.cur?'cur':r.f?'done':''}"><td>${r.id}</td><td>${r.a.join(' ')}</td><td>${r.m.join(' ')}</td><td>${r.n.join(' ')}</td><td>${r.f?'✓':''}</td></tr>`).join('')+`</table><div class="big">Work = [${s.work.join(', ')}] &nbsp; Safe sequence: ${s.seq.join(' → ')||'—'}</div>`},
+banker(s){return `<table><tr><th>Proc</th><th>Allocation</th><th>Max</th><th>Need</th><th>Done</th></tr>`+s.rows.map(r=>`<tr class="${r.cur?'cur':r.f?'done':''}"><td>${esc(r.id)}</td><td>${r.a.join(' ')}</td><td>${r.m.join(' ')}</td><td>${r.n.join(' ')}</td><td>${r.f?'✓':''}</td></tr>`).join('')+`</table><div class="big">Work = [${s.work.join(', ')}] &nbsp; Safe sequence: ${s.seq.join(' → ')||'—'}</div>`},
 paging(s){const rows=Object.keys(s.tbl).map(p=>`<tr class="${s.stage>=2&&+p===s.page?'cur':''}"><td>${p}</td><td>${s.tbl[p]}</td></tr>`).join('');
   return `<div class="big">Logical address: <b>${s.addr}</b> ${s.stage>=1?`→ page <b>${s.page}</b> | offset <b>${s.off}</b>`:''}</div><table style="max-width:260px"><tr><th>Page</th><th>Frame</th></tr>${rows}</table><div class="big">${s.fault?'<span style="color:var(--bad)">PAGE FAULT</span>':s.stage>=3?`Physical address: <b style="color:var(--acc2)">${s.phys}</b> (frame ${s.fr}, offset ${s.off})`:s.stage>=2?`Frame ${s.fr}`:''}</div>`},
 fit(s){const mx=Math.max(...s.B.map(b=>b.o));return s.B.map((b,i)=>{const used=b.o-b.free;return `<div style="font-size:12px;color:var(--mut)">Block ${i+1} (${b.o})</div><div class="mem ${i===s.sel?'sel':''}" style="width:${Math.max(20,b.o/mx*100)}%">`+(used?`<div style="width:${used/b.o*100}%;background:#4c5fd5">${b.al.join(' ')} (${used})</div>`:'')+(b.free?`<div class="f" style="width:${b.free/b.o*100}%">${b.free} free</div>`:'')+`</div>`}).join('')+(s.failed?'<div class="err">A process could not be placed.</div>':'')}
@@ -443,34 +461,36 @@ function sprite(name,cx,cy,px){const rows=SPR[name],w=rows[0].length*px,h=rows.l
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function sceneSVG(L,i){
   let st=L.steps[i];const vals={};const fin=(i===L.steps.length-1&&i>0);
-  if(fin){const seen=new Set(),ls=[];L.steps.forEach(x=>(x.links||[]).forEach(l=>{if(/✗|blocked|deadlock/i.test(l[2]||''))return;const k=l[0]+'>'+l[1];if(!seen.has(k)){seen.add(k);ls.push(l)}}));st=Object.assign({},st,{on:L.nodes.map(n=>n[0]),links:ls})}
+  if(fin){const connections=new Map();L.steps.forEach(step=>(step.links||[]).forEach(l=>connections.set(l[0]+'>'+l[1],l)));st=Object.assign({},st,{on:L.nodes.map(n=>n[0]),links:[...connections.values()]})}
+
+
 for(let k=0;k<=i;k++)Object.assign(vals,L.steps[k].set||{});
   const on=new Set(st.on||[]),nd={};
   L.nodes.forEach(n=>{const w=n[4]||130;nd[n[0]]={id:n[0],label:n[1].replace(/\n/g,' '),raw:n[1],x:n[2],y:n[3]-14,w,wide:w>300}});
   const first={};L.steps.forEach((sp,k)=>{const ids=[...(sp.on||[]),...Object.keys(sp.set||{})];(sp.links||[]).forEach(l=>ids.push(l[0],l[1]));ids.forEach(id=>{if(first[id]===undefined)first[id]=k})});
   const last=L.steps.length-1;L.nodes.forEach(n=>{if(first[n[0]]===undefined)first[n[0]]=last});
   let s=`<svg viewBox="0 0 800 340" font-family="ui-monospace,Menlo,monospace"><defs>${GRADS}<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" style="fill:var(--dot)"/></pattern><pattern id="iso" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M0 11L22 0L44 11L22 22Z" fill="none" style="stroke:var(--soft)" stroke-width=".6"/></pattern>
-  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#15302a"/></marker><marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d1453b"/></marker></defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--flow-ink)"/></marker><marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--flow-blocked)"/></marker></defs>
   <rect width="800" height="340" fill="url(#iso)" opacity=".7"/><rect width="800" height="340" fill="url(#dots)"/>`;
   (st.links||[]).forEach(l=>{const a=nd[l[0]],b=nd[l[1]];if(!a||!b)return;
-    const bad=/✗|blocked|deadlock/i.test(l[2]||''),c=bad?'#d1453b':'#15302a';
+    const bad=/✗|blocked|deadlock/i.test(l[2]||''),c=bad?'var(--flow-blocked)':'var(--flow-ink)';
     let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
     const ra=Math.min(a.wide?30:38,len/3),rb=Math.min(b.wide?30:44,len/3);
     const x1=a.x+ux*ra,y1=a.y+uy*ra,x2=b.x-ux*rb,y2=b.y-uy*rb;
     const env=(fill)=>`<rect x="-8" y="-6" width="16" height="12" fill="${fill}" stroke="${c}" stroke-width="1.6"/><path d="M-8 -6L0 1L8 -6" fill="none" stroke="${c}" stroke-width="1.3"/>`;
     if(bad){
       const sx=x1+(x2-x1)*.42,sy=y1+(y2-y1)*.42;
-      s+=`<line x1="${sx}" y1="${sy}" x2="${x2}" y2="${y2}" stroke="#d1453b" stroke-width="2" stroke-dasharray="2 6" opacity=".3"/>`;
-      s+=`<line x1="${x1}" y1="${y1}" x2="${sx}" y2="${sy}" stroke="${c}" stroke-width="2" stroke-dasharray="6 4"/>`;
+      s+=`<line x1="${sx}" y1="${sy}" x2="${x2}" y2="${y2}" stroke="var(--flow-blocked)" stroke-width="2.5" stroke-dasharray="2 6" opacity=".3"/>`;
+      s+=`<line x1="${x1}" y1="${y1}" x2="${sx}" y2="${sy}" stroke="${c}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
       s+=`<g><animateMotion dur="2.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.6;1" calcMode="linear" path="M${x1} ${y1} L${sx} ${sy}"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.6;.75;1" dur="2.4s" repeatCount="indefinite"/>${env('#f3a8a0')}</g>`;
     } else {
-      s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>`;
-      s+=`<g><animateMotion dur="2.4s" repeatCount="indefinite" path="M${x1} ${y1} L${x2} ${y2}"/>${env('#e8f3d2')}</g>`;
+      s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#ar)"/>`;
+      s+=`<g><animateMotion dur="2.4s" repeatCount="indefinite" path="M${x1} ${y1} L${x2} ${y2}"/>${env('var(--flow-packet)')}</g>`;
     }
     const mx=bad?x1+(x2-x1)*.5:(x1+x2)/2,my=bad?y1+(y2-y1)*.5:(y1+y2)/2;
     if(bad){const nm=(l[2]||'blocked').replace(/[✗]/g,'').trim()||'blocked',w=nm.length*6.6+16;
       s+=`<g class="pop">${isoObj('block',mx,my-2,1.1)}</g><rect x="${mx-w/2}" y="${my+18}" width="${w}" height="19" rx="3" fill="#f9d6d2" stroke="#d1453b" stroke-width="1.5"/><text x="${mx}" y="${my+31}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a12a21">${esc(nm)}</text>`}
-    else if(l[2]){const ly2=my-16,w=l[2].length*6.6+14;s+=`<rect x="${mx-w/2}" y="${ly2-9}" width="${w}" height="18" rx="3" fill="#fffef8" stroke="${c}" stroke-width="1.4"/><text x="${mx}" y="${ly2+4}" text-anchor="middle" font-size="10.5" fill="${c}">${esc(l[2])}</text>`}});
+    else if(l[2]){const ly2=my-16,w=l[2].length*6.6+14;s+=`<rect x="${mx-w/2}" y="${ly2-9}" width="${w}" height="18" rx="3" fill="var(--card)" stroke="${c}" stroke-width="1.4"/><text x="${mx}" y="${ly2+4}" text-anchor="middle" font-size="10.5" fill="${c}">${esc(l[2])}</text>`}});
   Object.values(nd).forEach(n=>{
     if(first[n.id]>i)return;
     const a=on.has(n.id),v=vals[n.id],sp=spriteFor(n.raw);
@@ -487,7 +507,7 @@ for(let k=0;k<=i;k++)Object.assign(vals,L.steps[k].set||{});
       if(v){const vw=v.length*6.2+16,vy=ly+23;const bl=/sleep|block|denied|✗|deadlock|fail|crash|segfault|waits outside/i.test(v);s+=(bl?`<g class="pop">${isoObj('block',n.x+36,n.y-4,.75)}</g>`:'')+`<rect x="${n.x-vw/2}" y="${vy-11}" width="${vw}" height="18" rx="3" fill="${bl?'#f9d6d2':'#fff1c7'}" stroke="${bl?'#d1453b':'#b5892b'}" stroke-width="1.3"/><text x="${n.x}" y="${vy+2}" text-anchor="middle" font-size="10.5" font-weight="${bl?700:400}" fill="${bl?'#a12a21':'#6b4f0d'}">${esc(v)}</text>`}
     }
     s+='</g>'});
-  if(fin)s+=`<g><rect x="12" y="10" width="132" height="24" rx="12" fill="#c6e0a0" stroke="#15302a" stroke-width="1.6"/><circle cx="28" cy="22" r="5" fill="#1b6b53"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle><text x="40" y="26" font-size="12" font-weight="700" fill="#15302a">All running</text></g>`;
+  if(fin)s+=`<g><rect x="12" y="10" width="178" height="24" rx="12" fill="#c6e0a0" stroke="#15302a" stroke-width="1.6"/><circle cx="28" cy="22" r="5" fill="#1b6b53"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle><text x="40" y="26" font-size="12" font-weight="700" fill="#15302a">Live flow overview</text></g>`;
   return s+'</svg>';
 }
 R.scene=(L,i)=>sceneSVG(L,i);
@@ -869,7 +889,7 @@ function seedShuffle(arr,seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(
 const QUIZ={};Object.keys(QRAW).forEach(id=>QUIZ[id]=QRAW[id].map(([q,o])=>({q,lesson:id,opts:seedShuffle(o.map((t,i)=>[t,i===0]),q)})));
 const qs={};
 function quizBlock(items,prefix,ctx){return items.map((it,i)=>{const k=prefix+i,ch=qs[k];
-  return `<div class="qitem"><div class="qq">${i+1}. ${it.q}</div>`+it.opts.map((o,j)=>{let c='';if(ch!==undefined){if(o[1])c=' ok';else if(j===ch)c=' no'}return `<button class="qopt${c}" data-qk="${k}" data-qo="${j}" data-ctx="${ctx}" ${ch!==undefined?'disabled':''}>${o[0]}</button>`}).join('')+(ch!==undefined?`<div class="qfb">${it.opts[ch][1]?'✓ Correct':'✗ Not quite. Correct answer: '+it.opts.find(o=>o[1])[0]}</div>`:'')+'</div>'}).join('')}
+  return `<div class="qitem"><div class="qq">${i+1}. ${it.q}</div>`+it.opts.map((o,j)=>{let c='';if(ch!==undefined){if(o[1])c=' ok';else if(j===ch)c=' no'}return `<button class="qopt${c}" data-qk="${k}" data-qo="${j}" data-ctx="${ctx}" ${ch!==undefined?'disabled':''}>${o[0]}</button>`}).join('')+(ch!==undefined?`<div class="qfb">${it.opts[ch][1]?'✓ Correct':'✗ Not quite. Correct answer: '+it.opts.find(o=>o[1])[0]}<p>${esc(quizReason(it))}</p><a href="#/${it.lesson}/1">Review the visual lesson</a></div>`:'')+'</div>'}).join('')}
 function quizScore(items,prefix){let n=0,a=0;items.forEach((it,i)=>{const ch=qs[prefix+i];if(ch!==undefined){a++;if(it.opts[ch][1])n++}});return [n,a]}
 function quizHTML(id){const it=QUIZ[id];if(!it)return '';const [n,a]=quizScore(it,id+':');const best=(prog.quiz||{})[id];
   return `<h2 class="sec">Check yourself</h2><div class="card solid" id="quizbox">${quizBlock(it,id+':','lesson')}<div class="qscore">${a===it.length?`Score: ${n} / ${it.length}`:`Answer all ${it.length} questions`}${best!==undefined?` · best ${best}/${it.length}`:''}</div></div>`}
@@ -878,9 +898,9 @@ function wireQuiz(){document.querySelectorAll('[data-qk]').forEach(b=>b.onclick=
   else{examPaint()}})}
 /* exam */
 let examItems=[];
-function newExam(){const all=[];Object.keys(QUIZ).forEach(id=>QUIZ[id].forEach(q=>all.push(q)));examItems=all.sort(()=>Math.random()-.5).slice(0,10);Object.keys(qs).filter(k=>k[0]==='x').forEach(k=>delete qs[k])}
+function newExam(){const all=[];Object.keys(QUIZ).forEach(id=>QUIZ[id].forEach(q=>all.push(q)));examItems=seedShuffle(all,String(Math.random())).slice(0,10);Object.keys(qs).filter(k=>k[0]==='x').forEach(k=>delete qs[k])}
 function examPaint(){const [n,a]=quizScore(examItems,'x');const done=a===examItems.length;if(done){prog.exam=Math.max(prog.exam||0,n);saveProg()}
-  $('#exambox').innerHTML=quizBlock(examItems,'x','exam')+`<div class="qscore">${done?`Final score: ${n} / ${examItems.length} ${n>=9?'🏆 Excellent':n>=7?'👍 Good':'Keep practising'}`:`Answered ${a} of ${examItems.length}`}${prog.exam!==undefined?` · best ${prog.exam}/10`:''}</div>`;wireQuiz()}
+  $('#exambox').innerHTML=quizBlock(examItems,'x','exam')+`<div class="qscore">${done?`Final score: ${n} / ${examItems.length} ${n>=9?'Excellent':n>=7?'Good':'Keep practising'}`:`Answered ${a} of ${examItems.length}`}${prog.exam!==undefined?` · best ${prog.exam}/10`:''}</div>`;wireQuiz()}
 function renderExam(){stopPlay();newExam();drawer();
   $('#main').innerHTML=`<div class="crumb">Final exam</div><h1>Test what you learned</h1><p class="sub">Ten random questions from every chapter. Retake it as often as you like.</p><div class="card solid" id="exambox"></div><div class="ctl2"><button class="pill" id="newex">New exam</button> <a class="pill" href="#/${prog.recent||ALL[0].id}/1">Back to lessons</a></div>`;
   $('#bar').innerHTML='';examPaint();$('#newex').onclick=renderExam;window.scrollTo(0,0)}
@@ -900,16 +920,17 @@ function genPractice(){const t=cur.algo,v=Object.assign({},vals);let q,ans,kind=
 function pracHTML(){if(!practice)return '';const p=practice;
   return `<div class="prac"><b>🎯 Practice</b><p>${p.q}</p><p style="font-size:13px;color:var(--mut)">The problem is loaded above. Work it out, answer, then step through the diagram to check your method.</p>`+(p.kind==='yn'?`<select id="pa"><option value="">Choose…</option><option value="yes">Yes, safe</option><option value="no">No, unsafe</option></select>`:`<input id="pa" inputmode="decimal" placeholder="Your answer">`)+` <button class="pill" id="pchk">Check</button><div class="pmsg">${p.msg}</div></div>`}
 function wirePrac(){const b=document.getElementById('pchk');if(!b)return;b.onclick=()=>{const v=document.getElementById('pa').value.trim();if(!v)return;const p=practice;let ok;
-  if(p.kind==='yn')ok=v===p.ans;else ok=Math.abs(parseFloat(v)-p.ans)<0.02;
+  if(p.kind==='yn')ok=v===p.ans;else ok=Number.isFinite(Number(v))&&Math.abs(Number(v)-p.ans)<0.02;
   p.msg=ok?'<span class="good">✓ Correct!</span>':`<span class="badm">✗ Not quite. The answer is ${p.kind==='yn'?p.ans:(Number.isInteger(p.ans)?p.ans:p.ans.toFixed(2))}. Step through the diagram to see why.</span>`;
-  if(ok){prog.practice=(prog.practice||0)+1;saveProg()}document.getElementById('pracbox').innerHTML=pracHTML();wirePrac()}}
+  if(ok&&!p.counted){p.counted=true;prog.practice=(prog.practice||0)+1;saveProg()}document.getElementById('pracbox').innerHTML=pracHTML();wirePrac()}}
 /* ---------- STORAGE, THEME, AUTH ---------- */
 function lsGet(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let session=lsGet('os-session',null);
 const progKey=()=>'os-prog:'+(session?session.email:'guest');
 let prog=lsGet(progKey(),{});
-const saveProg=()=>lsSet(progKey(),prog);
+let cloudSaveTimer=null;
+const saveProg=()=>{lsSet(progKey(),prog);if(session&&window.osSupabase){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(async()=>{try{const u=(await window.osSupabase.auth.getUser()).data.user;if(u)await window.osSupabase.from('course_progress').upsert({user_id:u.id,data:prog,updated_at:new Date().toISOString()},{onConflict:'user_id'})}catch(e){}},800)}};
 let theme=lsGet('os-theme',null)||((window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');
 function applyTheme(t){theme=t;lsSet('os-theme',t);if(t==='dark')document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;const b=$('#theme');if(b)b.textContent=t==='dark'?'☀':'☾'}
 async function hashPw(s){try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('os-course:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}let h=5381;for(const c of 'os-course:'+s)h=((h<<5)+h+c.charCodeAt(0))>>>0;return 'f'+h}
@@ -965,7 +986,7 @@ addCalc('raid','RAID 1',['Usable = N × size ÷ 2 = 2 × 1 TB ÷ 2 = 1 TB']);
 addCalc('dl4','Circular wait',['Cycle: A → R2 → B → R1 → A','Nobody can release, so all four conditions hold']);
 let cur=ALL[0],idx=0,steps=[],err='',vals={},timer=null;
 const isScene=()=>!cur.algo;
-function computeSteps(){err='';if(cur.algo){try{steps=ENGINES[cur.algo](vals)}catch(e){err=String(e);steps=[]}}else steps=cur.steps}
+function computeSteps(){err='';if(cur.algo){try{validateProblem(cur.algo,vals);steps=ENGINES[cur.algo](vals)}catch(e){err=String(e);steps=[]}}else steps=cur.steps}
 function openLesson(id,step){const prevId=cur&&cur.id;cur=ALL.find(l=>l.id===id)||ALL[0];if(prevId!==cur.id)practice=null;vals={};(cur.fields||[]).forEach(f=>vals[f.k]=f.d);computeSteps();idx=Math.max(0,Math.min(steps.length-1,(step||1)-1));render()}
 function markSeen(){prog.recent=cur.id;if(steps.length&&idx===steps.length-1){prog.done=prog.done||{};prog.done[cur.id]=1}saveProg()}
 const nDone=()=>Object.keys(prog.done||{}).length;
@@ -978,7 +999,7 @@ function drawer(){
 }
 function formHTML(){
   if(!cur.fields)return '';
-  const f=cur.fields.map(x=>`<div><label>${x.l}</label>`+(x.t==='select'?`<select data-k="${x.k}">${x.o.map(o=>`<option ${o===vals[x.k]?'selected':''}>${o}</option>`).join('')}</select>`:x.t==='area'?`<textarea data-k="${x.k}" rows="5">${vals[x.k]}</textarea>`:`<input data-k="${x.k}" value="${vals[x.k]}">`)+'</div>').join('');
+  const f=cur.fields.map(x=>`<div><label for="input-${x.k}">${x.l}</label>`+(x.t==='select'?`<select id="input-${x.k}" data-k="${x.k}">${x.o.map(o=>`<option ${o===vals[x.k]?'selected':''}>${o}</option>`).join('')}</select>`:x.t==='area'?`<textarea id="input-${x.k}" data-k="${x.k}" rows="5">${vals[x.k]}</textarea>`:`<input id="input-${x.k}" data-k="${x.k}" value="${vals[x.k]}">`)+'</div>').join('');
   return `<div class="card solid"><details open><summary>Set up the problem</summary><div class="frm">${f}</div><button class="pill" id="solve">Solve</button><button class="pill alt" id="prac">🎯 Practice a random problem</button><div class="err">${err}</div><div id="pracbox">${pracHTML()}</div></details></div>`;
 }
 function statCards(){
@@ -987,7 +1008,7 @@ function statCards(){
     const v={};for(let k=0;k<=idx;k++)Object.assign(v,cur.steps[k].set||{});
     const lab={};cur.nodes.forEach(n=>lab[n[0]]=n[1].replace(/\n/g,' '));
     Object.keys(v).slice(-2).forEach(k=>cards.push([lab[k],v[k]]));
-    cards.unshift(idx===steps.length-1&&steps.length>1?['Status','All running']:['Active now',(st.on||[]).map(k=>lab[k]).join(', ')||'—']);
+    cards.unshift(idx===steps.length-1&&steps.length>1?['Status','Live flow overview']:['Active now',(st.on||[]).map(k=>lab[k]).join(', ')||'—']);
   } else cards=[['Problem',cur.title],['Step',(idx+1)+' of '+steps.length]];
   return cards.slice(0,3).map(c=>`<div class="stat"><small>${esc(c[0])}</small><b style="font-size:${String(c[1]).length>22?15:22}px">${esc(c[1])}</b></div>`).join('');
 }
@@ -1012,7 +1033,7 @@ function pieces(){
   const L=cur,st=steps[idx]||{},sc=isScene();
   const title=sc?st.t:st.title,calc=st.calc;let desc=sc?st.d:st.note;
   const calcHTML=calc&&calc.length?`<div class="calc"><h4>Calculation</h4><pre>${esc(calc.join('\n'))}</pre></div>`:'';
-  const view=steps.length?(sc?R.scene(L,idx):`<div class="viz">${R[st.kind](st)}</div><div class="cap3"><b>${title||''}</b> ${desc||''}</div>${calcHTML}`):'<div class="err">Fix the input and press Solve.</div>';if(sc&&idx===steps.length-1&&steps.length>1)desc+=' Every part is now running together and all the connections stay live.';
+  const view=steps.length?(sc?R.scene(L,idx):`<div class="viz">${R[st.kind](st)}</div><div class="cap3"><b>${title||''}</b> ${desc||''}</div>${calcHTML}`):'<div class="err">Fix the input and press Solve.</div>';if(sc&&idx===steps.length-1&&steps.length>1)desc+=' The live overview keeps all introduced connections animated. Blocked attempts still stop at their marker. This overview summarises the lesson; it does not mean every process is using the CPU simultaneously.';
   const curHTML=(sc?`<h3>${title||''}</h3><p>${desc||''}</p>`+calcHTML:'')+(sc&&st.ask?`<div class="ask"><b>Predict first:</b> ${st.ask}</div>`:'')+(!sc&&idx===0&&L.intro?`<div class="ask">${L.intro}</div>`:'');
   const stepper=steps.map((s,i)=>`<button data-s="${i}" class="${i===idx?'on':i<idx?'seen':''}" title="${esc(stepTitle(s))}">${i+1}</button>`).join('');
   const nextStep=steps[idx+1],nextLesson=ALL[ALL.indexOf(L)+1],prevLesson=ALL[ALL.indexOf(L)-1];
@@ -1077,5 +1098,175 @@ applyTheme(theme);headerUser();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='Escape'&&fsFallback)fsOff();if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')fwd();if(e.key==='ArrowLeft')back()});
 function route(){if(location.hash==='#/exam'){$('#drawer').classList.remove('show');renderExam();return}const m=location.hash.match(/^#\/([\w-]+)\/(\d+)/);stopPlay();$('#drawer').classList.remove('show');
   if(m){if(cur.id!==m[1]||+m[2]-1!==idx||!$('#main').innerHTML)openLesson(m[1],+m[2])}else openLesson(prog.recent||ALL[0].id,1)}
+
+/* ---------- QUALITY UPGRADE ---------- */
+session=null;prog=lsGet('os-prog:guest',prog||{});
+let compactTimeline=true,reduceMotion=lsGet('os-reduced-motion',!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)),playDelay=lsGet('os-play-delay',2200);
+function validateProblem(type,v){
+ const fail=s=>{throw new Error(s)};
+ const int=(x,min,max,name)=>{if(!Number.isInteger(Number(x))||Number(x)<min||Number(x)>max)fail(name+' must be a whole number from '+min+' to '+max)};
+ const list=(s,min,max,name)=>{const a=String(s).trim().split(/[\s,]+/).filter(Boolean);if(!a.length||a.length>80)fail(name+': enter 1–80 values');a.forEach(x=>int(x,min,max,name));return a.map(Number)};
+ if(type==='cpu'){
+  const lines=v.procs.trim().split('\n').filter(x=>x.trim());if(!lines.length||lines.length>20)fail('Enter 1–20 processes.');const ids=new Set();let sum=0;
+  lines.forEach(l=>{const a=l.trim().split(/[\s,]+/);if(a.length<3||a.length>4)fail('Each row needs: name arrival burst [priority].');if(!/^[A-Za-z][A-Za-z0-9_-]{0,11}$/.test(a[0]))fail('Use short alphanumeric process names, beginning with a letter.');if(ids.has(a[0]))fail('Process names must be unique.');ids.add(a[0]);int(a[1],0,10000,'Arrival');int(a[2],1,1000,'Burst');sum+=+a[2];if(a[3]!==undefined)int(a[3],0,1000,'Priority')});if(sum>5000)fail('Keep total burst at or below 5000 for responsive playback.');if(v.algo==='RR')int(v.q,1,1000,'Quantum');
+ }else if(type==='page'){list(v.ref,0,999,'References');int(v.k,1,12,'Frames')}
+ else if(type==='disk'){int(v.max,1,100000,'Maximum track');int(v.head,0,+v.max,'Head');list(v.req,0,+v.max,'Requests')}
+ else if(type==='paging'){int(v.size,1,1048576,'Page size');if(!Number.isInteger(Math.log2(+v.size)))fail('Page size must be a power of two.');int(v.addr,0,2147483647,'Address');const ids=new Set();v.table.trim().split(/[\s,]+/).forEach(t=>{if(!/^\d+:\d+$/.test(t))fail('Use page:frame pairs, for example 0:5, 1:2.');const [a,b]=t.split(':');int(a,0,1000000,'Page');int(b,0,1000000,'Frame');if(ids.has(+a))fail('Each page must have one mapping.');ids.add(+a)})}
+ else if(type==='fit'){list(v.blocks,1,1000000,'Blocks');list(v.procs,1,1000000,'Process sizes')}
+ else if(type==='banker'){const A=v.alloc.trim().split('\n').map(l=>list(l,0,1000000,'Allocation')),M=v.max.trim().split('\n').map(l=>list(l,0,1000000,'Max')),W=list(v.avail,0,1000000,'Available');if(A.length!==M.length||A.length>20)fail('Allocation and Max need matching rows (maximum 20).');A.forEach((a,i)=>{if(a.length!==W.length||M[i].length!==W.length)fail('All matrix rows must match Available dimensions.');a.forEach((x,j)=>{if(x>M[i][j])fail('Allocation cannot exceed Max.')})})}
+}
+function quizReason(q){const ex=EXTRA[q.lesson]||{};return (ex.tip||'')+' '+(ex.terms||[]).map(t=>t[0]+': '+t[1]).join(' · ')}
+const originalCpuRenderer=R.cpu;
+R.cpu=function(s){const last=s.segs[s.segs.length-1];let h='';
+ if(last)h+=`<div class="current-action" aria-live="polite"><span>Current action</span><strong>${esc(last.id)} · ${last.s} → ${last.e}</strong><span>Duration ${last.e-last.s} · waiting: ${esc((last.ready||[]).join(', ')||'none')}</span></div>`;
+ h+=`<div class="timeline-switch"><button class="pill" data-timeline>${compactTimeline?'Compact view':'Time-scaled view'} · switch</button><small>${compactTimeline?'Equal-width tiles; duration is written inside each tile.':'Widths represent CPU time. Horizontal scrolling is intentional in this optional view.'}</small></div>`;
+ h+='<div class="cpu-tiles '+(compactTimeline?'compact':'scaled')+'">';
+ s.segs.forEach((g,i)=>{h+=`<div class="cpu-tile ${i===s.segs.length-1?'active':''}" style="background:${colorOf(g.id)};${compactTimeline?'':'width:'+Math.max(58,(g.e-g.s)*14)+'px'}"><b>${esc(g.id)}</b><span>${g.s}–${g.e}</span><small>${g.e-g.s} units</small></div>`});h+='</div>';
+ if(s.rows)h+=originalCpuRenderer(s).replace(/^[\s\S]*?(<table>)/,'$1');return h;
+};
+function learningPanel(){const ex=EXTRA[cur.id]||{},scene=isScene();const state=steps[idx]||{};
+ let assumptions=cur.algo==='cpu'?'Single CPU core; zero context-switch cost. Lower priority number wins. Ties use arrival/input order. Round Robin admits arrivals at a slice boundary before re-queuing the current process.':cur.algo==='disk'?'Tracks run from 0 to the configured maximum. Movement includes C-SCAN return travel.':cur.algo==='fit'?'Variable-sized holes: leftover space remains available. Failed requests are skipped so later requests can be attempted.':cur.algo==='banker'?'Safety test only, not a complete resource-request algorithm. An unsafe state is not necessarily a current deadlock.':cur.algo==='page'?'Initially empty frames. FIFO hits do not reset load time. OPT uses future references as a theoretical comparison.':cur.algo==='paging'?'Byte-addressed memory; missing page-table entries mean unmapped pages in this simplified example.':'This is a conceptual illustration, not a live OS trace. Arrows show the action for the current step, not every possible action.';
+ return `<details class="quality-details"><summary>Understand this step</summary><p>${esc(scene?(ex.story||''):state.note||'')}</p><h4>Read the diagram</h4><p>${scene?'Follow the highlighted objects and the labelled arrow. Previously introduced objects remain visible. A red stop marker means the attempted action cannot pass at this step.':'Read the current action first, then compare the state with the substituted numbers in the Calculation box. The next step is a new decision, not just another frame.'}</p><h4>Model assumptions</h4><p>${esc(assumptions)}</p><h4>Check your understanding</h4><p>${esc(ex.tip||'Explain why this action was selected before moving on.')}</p></details>`;
+}
+function motionApply(){document.documentElement.classList.toggle('motion-off',reduceMotion);document.querySelectorAll('#vz svg').forEach(svg=>{try{if(reduceMotion)svg.pauseAnimations();else svg.unpauseAnimations()}catch(e){}})}
+function wireQuality(){
+ const vz=$('#vz');if(!vz)return;
+ if(!document.getElementById('quality-controls')){
+ const div=document.createElement('div');div.id='quality-controls';div.className='quality-controls';div.innerHTML=`<button class="pill" id="whole-replay">Replay complete process</button><button class="pill" id="motion-toggle"></button><label>Step delay <select id="step-delay"><option value="1200">Fast</option><option value="2200">Normal</option><option value="4000">Slow</option></select></label>`;$('#dg').appendChild(div);
+ $('#whole-replay').onclick=()=>{stopPlay();idx=0;update();startPlay(1200)};
+ $('#motion-toggle').onclick=()=>{reduceMotion=!reduceMotion;lsSet('os-reduced-motion',reduceMotion);wireQuality()};$('#step-delay').onchange=e=>{playDelay=+e.target.value;lsSet('os-play-delay',playDelay)};
+ }
+ $('#step-delay').value=String(playDelay);$('#motion-toggle').textContent=reduceMotion?'Resume diagram motion':'Pause diagram motion';
+ const old=document.getElementById('step-help');if(old)old.remove();const help=document.createElement('div');help.id='step-help';help.innerHTML=learningPanel();vz.appendChild(help);
+ document.querySelectorAll('[data-timeline]').forEach(b=>b.onclick=()=>{compactTimeline=!compactTimeline;update()});
+ document.querySelectorAll('.tb').forEach(b=>{b.setAttribute('aria-label',b.title||b.textContent);if(b.id==='fb')b.disabled=idx===0;if(b.id==='fn')b.disabled=idx===steps.length-1});motionApply();
+}
+const oldRender=render,oldUpdate=update;
+render=function(){oldRender();wireQuality()};update=function(){oldUpdate();wireQuality()};
+startPlay=function(first){clearTimeout(timer);const tick=()=>{if(idx>=steps.length-1){stopPlay();return}idx++;update();timer=setTimeout(tick,playDelay)};timer=setTimeout(tick,first||playDelay);syncPlay()};
+// Public prototype uses guest progress, not browser-stored passwords.
+openModal=function(){const m=$('#modal');m.innerHTML=`<div class="mbox"><h2>Your learning space</h2><p>Guest mode: progress stays on this browser. Production account sign-in is not connected.</p><p>${nDone()} of ${ALL.length} lessons visited to the end. Quiz performance is tracked separately.</p><button class="big2" id="export-progress">Export my progress</button><button class="ghost" id="close-progress">Close</button><p class="mnote">No registration or password is required. Cross-device sync needs a hosted authentication service.</p></div>`;m.classList.add('show');$('#close-progress').onclick=closeModal;$('#export-progress').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,progress:prog},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='os-learning-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}};
+
+
+
+/* ---------- 10/10 CANDIDATE: COMPARISON, FEEDBACK, ACCESSIBILITY ---------- */
+function comparisonData(){
+ if(!cur||!cur.algo||!vals)return null;
+ try{
+  if(cur.algo==='cpu'){
+   const names=['FCFS','SJF','SRTF','PRIORITY','RR'],out=[];
+   names.forEach(a=>{if(a==='RR'&&!vals.q)return;const s=ENGINES.cpu(Object.assign({},vals,{algo:a})),r=s[s.length-1].rows;out.push({name:a==='PRIORITY'?'Priority':a,wt:r.reduce((x,y)=>x+y.wt,0)/r.length,tat:r.reduce((x,y)=>x+y.tat,0)/r.length,note:a==='RR'?'q='+vals.q:''})});
+   return {headers:['Algorithm','Avg waiting','Avg turnaround','Setting'],rows:out.map(x=>[x.name,x.wt.toFixed(2),x.tat.toFixed(2),x.note||'—']),best:out.reduce((a,b)=>b.wt<a.wt?b:a).wt,bestCol:1};
+  }
+  if(cur.algo==='page'){
+   const out=['FIFO','LRU','OPT'].map(a=>{const s=ENGINES.page(Object.assign({},vals,{algo:a})),c=s[s.length-1].cols;return {name:a,faults:c.filter(x=>!x.hit).length}});
+   return {headers:['Algorithm','Page faults'],rows:out.map(x=>[x.name,x.faults]),best:Math.min(...out.map(x=>x.faults)),bestCol:1};
+  }
+  if(cur.algo==='disk'){
+   const out=['FCFS','SSTF','SCAN','CSCAN','LOOK'].map(a=>{const s=ENGINES.disk(Object.assign({},vals,{algo:a})),path=s[s.length-1].path;return {name:a==='CSCAN'?'C-SCAN':a,total:path.slice(1).reduce((sum,x,i)=>sum+Math.abs(x-path[i]),0)}});
+   return {headers:['Algorithm','Head movement'],rows:out.map(x=>[x.name,x.total]),best:Math.min(...out.map(x=>x.total)),bestCol:1};
+  }
+ }catch(e){return null}
+ return null;
+}
+function comparisonHTML(){
+ const d=comparisonData();if(!d)return '';
+ const body=d.rows.map(r=>'<tr>'+r.map((c,i)=>`<td${i===d.bestCol&&+c===d.best?' class="best"':''}>${esc(String(c))}${i===d.bestCol&&+c===d.best?' · best':''}</td>`).join('')+'</tr>').join('');
+ return `<details class="quality-details compare-box"><summary>Compare algorithms with this problem</summary><div class="table-scroll"><table><thead><tr>${d.headers.map(h=>'<th>'+esc(h)+'</th>').join('')}</tr></thead><tbody>${body}</tbody></table></div><p class="fine">All rows use the same arrival, burst, page-reference or disk-request values. “Best” means the lowest average waiting time or lowest count/movement in this table, not a universal winner. Tie-breaking and assumptions remain those stated above.</p></details>`;
+}
+function misconception(it,ch){
+ const correct=it.opts.find(o=>o[1])[0],selected=it.opts[ch]?it.opts[ch][0]:'your answer';
+ return `You chose “${selected}.” The reliable contrast is “${correct}.” ${quizReason(it)}`;
+}
+// Replace quiz feedback with an answer-specific correction and retry guidance.
+quizBlock=function(items,prefix,ctx){return items.map((it,i)=>{const k=prefix+i,ch=qs[k];
+ return `<div class="qitem"><div class="qq">${i+1}. ${it.q}</div>`+it.opts.map((o,j)=>{let c='';if(ch!==undefined){if(o[1])c=' ok';else if(j===ch)c=' no'}return `<button class="qopt${c}" data-qk="${k}" data-qo="${j}" data-ctx="${ctx}" ${ch!==undefined?'disabled':''} aria-pressed="${j===ch}">${o[0]}</button>`}).join('')+(ch!==undefined?`<div class="qfb ${it.opts[ch][1]?'good':'bad'}" role="status"><b>${it.opts[ch][1]?'Correct':'Not quite'}</b><p>${esc(it.opts[ch][1]?quizReason(it):misconception(it,ch))}</p><a href="#/${it.lesson}/1">Review the visual lesson</a></div>`:'')+'</div>'}).join('')};
+// Add comparison beneath the explanation.
+learningPanel=function(){const old=document.createElement('div');const ex=EXTRA[cur.id]||{},scene=isScene(),state=steps[idx]||{};
+ let assumptions=cur.algo==='cpu'?'Single CPU core; zero context-switch cost. Lower priority number wins. Ties use arrival/input order. Round Robin admits arrivals at a slice boundary before re-queuing the current process.':cur.algo==='disk'?'Tracks run from 0 to the configured maximum. Movement includes C-SCAN return travel.':cur.algo==='fit'?'Variable-sized holes: leftover space remains available. Failed requests are skipped so later requests can be attempted.':cur.algo==='banker'?'Safety test only, not a complete resource-request algorithm. An unsafe state is not necessarily a current deadlock.':cur.algo==='page'?'Initially empty frames. FIFO hits do not reset load time. OPT uses future references as a theoretical comparison.':cur.algo==='paging'?'Byte-addressed memory; missing page-table entries mean unmapped pages in this simplified example.':'This is a conceptual illustration, not a live OS trace. Arrows show the action for the current step, not every possible action.';
+ return `<details class="quality-details"><summary>Understand this step</summary><p>${esc(scene?(ex.story||''):state.note||'')}</p><h4>Read the diagram</h4><p>${scene?'Follow the highlighted objects and the labelled arrow. Previously introduced objects remain visible. A red stop marker means the attempted action cannot pass at this step.':'Read the current action first, then compare the state with the substituted numbers in the Calculation box. The next step is a new decision, not just another frame.'}</p><h4>Model assumptions</h4><p>${esc(assumptions)}</p><h4>Check your understanding</h4><p>${esc(ex.tip||'Explain why this action was selected before moving on.')}</p></details>`+comparisonHTML();
+};
+function enhanceAccessibility(){
+ let skip=document.getElementById('skip-link');if(!skip){skip=document.createElement('a');skip.id='skip-link';skip.className='skip-link';skip.href='#lesson-main';skip.textContent='Skip to lesson';document.body.insertBefore(skip,document.body.firstChild)}
+ let live=document.getElementById('step-announcer');if(!live){live=document.createElement('div');live.id='step-announcer';live.className='sr-only';live.setAttribute('aria-live','polite');live.setAttribute('aria-atomic','true');document.body.appendChild(live)}
+ const main=document.querySelector('main');if(main){main.id=main.id||'lesson-main';main.setAttribute('tabindex','-1')}
+ const vz=document.getElementById('vz');if(vz){vz.setAttribute('role','region');vz.setAttribute('aria-label',`${cur.title}: step ${idx+1} of ${steps.length}`);vz.setAttribute('tabindex','0')}
+ live.textContent=steps.length?`Step ${idx+1} of ${steps.length}. ${(steps[idx].t||steps[idx].title||'')}. ${(steps[idx].d||steps[idx].note||'')}`:'Problem needs attention.';
+ document.querySelectorAll('[data-s]').forEach(b=>{const n=+b.dataset.s;b.setAttribute('aria-label',`Go to step ${n+1}`);if(n===idx)b.setAttribute('aria-current','step')});
+}
+document.addEventListener('keydown',e=>{
+ const tag=(e.target.tagName||'').toLowerCase();if(['input','textarea','select'].includes(tag)||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='ArrowRight'){e.preventDefault();stopPlay();if(idx<steps.length-1)go(idx+1)}
+ else if(e.key==='ArrowLeft'){e.preventDefault();stopPlay();if(idx>0)go(idx-1)}
+ else if(e.key===' '){if(tag==='button')return;e.preventDefault();const p=document.getElementById('pl');if(p)p.click()}
+ else if(e.key.toLowerCase()==='f'){const f=document.getElementById('fs');if(f)f.click()}
+});
+const qRender=render,qUpdate=update;render=function(){qRender();enhanceAccessibility()};update=function(){qUpdate();enhanceAccessibility()};
+
+
+/* ---------- SUPABASE AUTHENTICATION ---------- */
+const supaClient=window.osSupabase||null;
+function supaMissing(){return !window.SUPABASE_URL||!window.SUPABASE_ANON_KEY||/YOUR-PROJECT|YOUR-PUBLIC/i.test(window.SUPABASE_URL+window.SUPABASE_ANON_KEY)||!supaClient}
+function sessionFromUser(u){return u?{email:u.email||'',name:(u.user_metadata&&u.user_metadata.name)||(u.email||'learner').split('@')[0],id:u.id}:null}
+async function loadCloudProgress(){
+ if(!supaClient||!session)return;
+ try{const {data}=await supaClient.from('course_progress').select('data').eq('user_id',session.id).maybeSingle();
+  if(data&&data.data){prog=data.data;lsSet(progKey(),prog);render();return}
+  await supaClient.from('course_progress').upsert({user_id:session.id,data:prog,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ }catch(e){/* the account still works if progress sync is unavailable */}
+}
+async function supaSignOut(){
+ try{if(supaClient)await supaClient.auth.signOut()}catch(e){}
+ session=null;lsSet('os-session',null);prog=lsGet('os-prog:guest',{});headerUser();closeModal();render();
+}
+openModal=function(){authErr='';paintModal();$('#modal').classList.add('show')};
+paintModal=function(){
+ const seg=`<div class="seg2"><button data-th="light" class="${theme==='light'?'on':''}">☀ Light</button><button data-th="dark" class="${theme==='dark'?'on':''}">☾ Dark</button></div>`;
+ const wireTheme=()=>document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);paintModal()});
+ if(supaMissing()){
+  $('#modal').innerHTML=`<div class="mbox"><h2>Connect Supabase</h2><p>Real accounts are ready in the code, but this website does not yet have a Supabase project connected.</p><ol class="setup-list"><li>Create a project at supabase.com.</li><li>Run the supplied SQL setup file.</li><li>Open <code>supabase-config.js</code> and paste the project URL and public anon key.</li></ol><p class="mnote">The anon key is designed to be public. Never put a service-role key in this file.</p><label>Appearance</label>${seg}<button class="ghost" id="mc">Close</button></div>`;
+  const mc=$('#mc');if(mc)mc.onclick=closeModal;wireTheme();return;
+ }
+ if(session){
+  $('#modal').innerHTML=`<div class="mbox"><h2>Hello, ${esc(session.name||'learner')}</h2><p>${esc(session.email)}</p><div style="font-weight:700">Progress synced to your account</div><div class="pbar"><i style="width:${nDone()/ALL.length*100}%"></i></div><p style="margin-top:6px">${nDone()} of ${ALL.length} lessons completed</p><label>Appearance</label>${seg}<button class="big2" id="out">Sign out</button><button class="ghost" id="mc">Close</button></div>`;
+  const mc=$('#mc');if(mc)mc.onclick=closeModal;const out=$('#out');if(out)out.onclick=supaSignOut;wireTheme();return;
+ }
+ $('#modal').innerHTML=`<div class="mbox"><h2>${authTab==='in'?'Welcome back':'Create your account'}</h2><p>Save progress securely and continue on another device.</p>
+ <div class="tabs"><button data-tab="in" class="${authTab==='in'?'on':''}">Sign in</button><button data-tab="up" class="${authTab==='up'?'on':''}">Create account</button></div>
+ ${authTab==='up'?'<label for="an">Name</label><input id="an" autocomplete="name" placeholder="Your name">':''}
+ <label for="ae">Email</label><input id="ae" type="email" autocomplete="email" placeholder="you@example.com"><label for="ap">Password</label><input id="ap" type="password" autocomplete="${authTab==='in'?'current-password':'new-password'}" placeholder="At least 8 characters">
+ <div class="err" id="autherr" role="alert">${esc(authErr)}</div><button class="big2" id="go">${authTab==='in'?'Sign in':'Create account'}</button>
+ <label>Appearance</label>${seg}<button class="ghost" id="mc">Continue as guest</button><p class="mnote">Protected by Supabase Authentication. Use the email confirmation link if one is requested.</p></div>`;
+ const mc=$('#mc');if(mc)mc.onclick=closeModal;wireTheme();
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{authTab=b.dataset.tab;authErr='';paintModal()});
+ const go=$('#go');if(go)go.onclick=async()=>{
+  const email=($('#ae').value||'').trim().toLowerCase(),pw=$('#ap').value||'',name=authTab==='up'?($('#an').value||'').trim():'';
+  if(!/^\S+@\S+\.\S+$/.test(email)){authErr='Enter a valid email.';paintModal();return}
+  if(pw.length<8){authErr='Password must be at least 8 characters.';paintModal();return}
+  go.disabled=true;go.textContent='Please wait…';
+  try{
+   if(authTab==='up'){
+    const {data,error}=await supaClient.auth.signUp({email,password:pw,options:{data:{name:name||email.split('@')[0]}}});
+    if(error)throw error;
+    if(!data.session){authErr='Account created. Check your email to confirm it, then sign in.';authTab='in';paintModal();return}
+    session=sessionFromUser(data.user);
+   }else{
+    const {data,error}=await supaClient.auth.signInWithPassword({email,password:pw});
+    if(error)throw error;
+    session=sessionFromUser(data.user);
+   }
+   lsSet('os-session',session);prog=lsGet(progKey(),{});headerUser();closeModal();render();loadCloudProgress();
+  }catch(e){authErr=e&&e.message?e.message:'Authentication failed. Try again.';paintModal()}
+ };
+}
+headerUser=function(){const b=$('#sign');if(!b)return;if(session){b.className='avatar';b.textContent=(session.name||session.email||'?')[0].toUpperCase();b.title=session.email}else{b.className='sign';b.textContent='Sign in';b.title=''}};
+async function bootSupabaseAuth(){
+ if(!supaClient)return;
+ try{const {data}=await supaClient.auth.getSession();if(data&&data.session){session=sessionFromUser(data.session.user);lsSet('os-session',session);prog=lsGet(progKey(),{});headerUser();loadCloudProgress()}
+  supaClient.auth.onAuthStateChange((_event,s)=>{if(s&&s.user){session=sessionFromUser(s.user);lsSet('os-session',session);headerUser();render()}else{session=null;headerUser();render()}});
+ }catch(e){}
+}
+
 window.addEventListener('hashchange',route);route();
+setTimeout(bootSupabaseAuth,0);
 </script></body></html>
